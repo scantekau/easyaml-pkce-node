@@ -1,0 +1,80 @@
+@use "../styles/variables" as *;
+
+.stepDetails {
+  background: $color-bg-light;
+  border-radius: $radius-xl;
+  padding: $spacing-sm;
+  animation: slideUp 0.3s ease-out;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: $spacing-lg;
+
+    span {
+      display: inline-block;
+      background: $color-primary;
+      color: $color-white;
+      padding: $spacing-xs $spacing-md;
+      border-radius: $radius-pill;
+      font-size: $font-size-xs;
+      font-weight: $font-weight-semibold;
+      margin-bottom: $spacing-sm;
+    }
+
+    h3 {
+      margin: $spacing-sm 0 0 0;
+      color: $color-text-primary;
+      font-size: $font-size-2xl;
+      font-weight: $font-weight-bold;
+    }
+
+    button {
+      background: none;
+      border: none;
+      font-size: $font-size-2xl;
+      color: $color-text-tertiary;
+      cursor: pointer;
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: $radius-sm;
+      transition: $transition-base;
+
+      &:hover {
+        background: $color-bg-light-secondary;
+        color: $color-text-primary;
+      }
+    }
+  }
+
+  > p {
+    color: $color-text-secondary;
+    font-size: $font-size-base;
+    line-height: 1.6;
+    margin: 0;
+
+    &.placeholder {
+      text-align: center;
+      color: $color-text-secondary;
+      font-style: italic;
+      padding: $spacing-sm;
+      margin: 0;
+    }
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

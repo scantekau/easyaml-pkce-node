@@ -1,0 +1,237 @@
+@use "../styles/variables" as *;
+
+.authStatus {
+  background: $color-bg-light-alt;
+  padding: $spacing-xl;
+  border-radius: $radius-lg;
+  text-align: center;
+
+  > h2 {
+    color: $color-text-secondary;
+    margin-bottom: $spacing-lg;
+    font-size: $font-size-2xl;
+  }
+
+  > h3 {
+    margin: 0 0 $spacing-lg 0;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+
+    &.currentStepTitle {
+      color: $color-text-primary;
+    }
+
+    &.statusAuthenticated {
+      color: $color-success !important;
+    }
+  }
+
+  > div {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    gap: 0;
+    transition: all 0.5s ease-in-out;
+
+    > div {
+      flex-direction: row;
+      margin-bottom: 0;
+      position: relative;
+      display: flex;
+      gap: $spacing-lg;
+
+      &:hover {
+        > div:last-child {
+          opacity: 1;
+          visibility: visible;
+          transform: translateY(0);
+        }
+      }
+
+      > div:first-child {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        flex-shrink: 0;
+
+        > div {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: $font-weight-bold;
+          transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+          position: relative;
+          z-index: 1;
+          cursor: pointer;
+
+          &:hover {
+            transform: scale(1.1);
+
+            & + div + div {
+              opacity: 1;
+              visibility: visible;
+              transform: translateY(0);
+            }
+          }
+
+          &.pending {
+            background: $color-bg-light;
+            border: 2px solid $color-border-light;
+            color: $color-text-tertiary;
+          }
+
+          &.inProgress {
+            background: $color-primary;
+            border: 2px solid $color-primary;
+            color: $color-white;
+            animation: pulse 1.5s ease-in-out infinite;
+          }
+
+          &.completed {
+            background: $color-success;
+            border: 2px solid $color-success;
+            color: $color-white;
+            animation: scaleIn 0.3s ease-out;
+          }
+
+          &.error {
+            background: $color-danger;
+            border: 2px solid $color-danger;
+            color: $color-white;
+            animation: shake 0.5s ease-in-out;
+          }
+
+          > span {
+            font-size: $font-size-base;
+
+            &.checkmark,
+            &.error {
+              font-size: $font-size-xl;
+              line-height: 1;
+            }
+
+            &.spinner {
+              width: 20px;
+              height: 20px;
+              border: 3px solid rgba(110, 121, 214, 0.2);
+              border-top-color: $color-primary;
+              border-radius: 50%;
+              animation: spin 0.8s linear infinite;
+            }
+          }
+
+          &.stepLine {
+            width: 40px;
+            height: 2px;
+            margin: 0 $spacing-xs;
+            background: $color-border-light;
+            transition: background 0.3s ease;
+            border-radius: 0;
+            cursor: default;
+            animation: none;
+
+            &:hover {
+              transform: none;
+            }
+
+            &.completed {
+              background: $color-success;
+            }
+          }
+        }
+      }
+
+      > div:last-child {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%) translateY(-10px);
+        background: $color-bg-dark;
+        color: $color-white;
+        padding: $spacing-md $spacing-lg;
+        border-radius: $radius-md;
+        box-shadow: $shadow-xl;
+        min-width: 200px;
+        max-width: 300px;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.2s ease;
+        pointer-events: none;
+        margin-bottom: $spacing-sm;
+
+        > h4 {
+          margin: 0 0 $spacing-xs 0;
+          font-size: $font-size-sm;
+          font-weight: $font-weight-semibold;
+          color: $color-white;
+        }
+
+        > p {
+          margin: 0;
+          font-size: $font-size-xs;
+          color: rgba(255, 255, 255, 0.9);
+          line-height: 1.4;
+        }
+
+        &::after {
+          content: "";
+          position: absolute;
+          top: 100%;
+          left: 50%;
+          transform: translateX(-50%);
+          border: 6px solid transparent;
+          border-top-color: $color-bg-dark;
+        }
+      }
+    }
+  }
+}
+
+/* Animations */
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(110, 121, 214, 0.7);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 8px rgba(110, 121, 214, 0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}

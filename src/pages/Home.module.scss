@@ -1,0 +1,475 @@
+@use "../styles/variables" as *;
+
+.home {
+  min-height: 100vh;
+  padding: $spacing-2xl;
+  background: $color-bg-light-alt;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: $spacing-2xl;
+
+  .sidebar {
+    flex-shrink: 0;
+    width: 280px;
+    position: sticky;
+    top: $spacing-2xl;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-lg;
+
+    &Left {
+      order: 1;
+    }
+
+    &Right {
+      order: 3;
+    }
+  }
+
+  .container {
+    max-width: 800px;
+    width: 100%;
+    background: $color-bg-light;
+    border-radius: $radius-xl;
+    padding: $spacing-2xl;
+    box-shadow: $shadow-lg;
+    order: 2;
+
+    .headerWithSettings {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: $spacing-2xl;
+      gap: $spacing-lg;
+      flex-wrap: wrap;
+
+      h1 {
+        margin: 0;
+        flex: 1;
+        color: $color-text-primary;
+        text-align: center;
+      }
+
+      .headerButtons {
+        display: flex;
+        flex-direction: column;
+        gap: $spacing-sm;
+        flex-shrink: 0;
+      }
+    }
+
+    h2 {
+      color: $color-text-secondary;
+      margin-bottom: $spacing-lg;
+      font-size: $font-size-2xl;
+    }
+
+    h3 {
+      color: $color-text-tertiary;
+      margin-bottom: $spacing-md;
+      font-size: $font-size-xl;
+    }
+
+    .warningMessage {
+      background: $color-warning-light;
+      padding: $spacing-lg;
+      border-radius: $radius-lg;
+      margin-bottom: $spacing-xl;
+      border-left: 4px solid $color-warning;
+
+      p {
+        color: $color-warning-text;
+        margin: 0;
+        font-weight: $font-weight-medium;
+      }
+    }
+
+    .actions {
+      display: flex;
+      gap: $spacing-lg;
+      justify-content: center;
+      margin-bottom: $spacing-2xl;
+      flex-wrap: wrap;
+      align-items: flex-start;
+
+      .httpMethodSelect {
+        padding: $spacing-md $spacing-lg;
+        border: 1px solid $color-border-light;
+        border-radius: $radius-md;
+        font-size: $font-size-base;
+        font-weight: $font-weight-semibold;
+        background: $color-bg-light;
+        color: $color-text-primary;
+        cursor: pointer;
+        transition: $transition-base;
+        min-width: 100px;
+
+        &:focus {
+          outline: none;
+          border-color: $color-primary;
+          box-shadow: $shadow-focus;
+        }
+
+        &:hover {
+          border-color: $color-primary;
+        }
+      }
+
+      .apiTestSection {
+        display: flex;
+        gap: $spacing-md;
+        flex: 1;
+        max-width: 600px;
+
+        .apiUrlInput {
+          flex: 1;
+          padding: $spacing-md $spacing-lg;
+          border: 1px solid $color-border-light;
+          border-radius: $radius-md;
+          font-size: $font-size-base;
+          transition: border-color 0.2s;
+
+          &:focus {
+            outline: none;
+            border-color: $color-primary;
+            box-shadow: $shadow-focus;
+          }
+
+          &::placeholder {
+            color: $color-text-muted;
+          }
+        }
+      }
+    }
+
+    .requestPayload {
+      margin-bottom: $spacing-lg;
+
+      label {
+        display: block;
+        font-weight: $font-weight-semibold;
+        font-size: $font-size-sm;
+        color: $color-text-secondary;
+        margin-bottom: $spacing-sm;
+      }
+
+      .requestPayloadInput {
+        width: 100%;
+        padding: $spacing-md $spacing-lg;
+        border: 1px solid $color-border-light;
+        border-radius: $radius-md;
+        font-family: $font-family-mono;
+        font-size: $font-size-sm;
+        resize: vertical;
+        transition: border-color 0.2s;
+
+        &:focus {
+          outline: none;
+          border-color: $color-primary;
+          box-shadow: $shadow-focus;
+        }
+
+        &::placeholder {
+          color: $color-text-muted;
+        }
+      }
+    }
+
+    .btn {
+      padding: $spacing-md $spacing-2xl;
+      font-size: $font-size-md;
+      font-weight: $font-weight-semibold;
+      border: none;
+      border-radius: $radius-md;
+      cursor: pointer;
+      transition: $transition-slow;
+
+      &:disabled {
+        opacity: $opacity-disabled;
+        cursor: not-allowed;
+      }
+
+      &Primary {
+        background: $color-primary;
+        color: $color-white;
+
+        &:hover:not(:disabled) {
+          background: $color-primary-dark;
+          transform: translateY(-2px);
+          box-shadow: $shadow-primary;
+        }
+      }
+
+      &Secondary {
+        background: $color-primary;
+        color: $color-white;
+
+        &:hover:not(:disabled) {
+          background: $color-primary-dark;
+          transform: translateY(-2px);
+          box-shadow: $shadow-primary;
+        }
+      }
+
+      &Danger {
+        background: $color-primary;
+        color: $color-white;
+        padding: 0.6rem 1.25rem;
+        font-size: $font-size-sm;
+        white-space: nowrap;
+
+        &:hover:not(:disabled) {
+          background: $color-primary-dark;
+          transform: translateY(-2px);
+          box-shadow: $shadow-primary;
+        }
+      }
+
+      &Settings {
+        background: $color-primary;
+        color: $color-white;
+        padding: 0.6rem 1.25rem;
+        font-size: $font-size-sm;
+        white-space: nowrap;
+
+        &:hover:not(:disabled) {
+          background: $color-primary-dark;
+          transform: translateY(-2px);
+          box-shadow: $shadow-primary;
+        }
+      }
+
+      &Refresh {
+        background: $color-primary;
+        color: $color-white;
+        padding: $spacing-sm $spacing-lg;
+        font-size: $font-size-sm;
+
+        &:hover:not(:disabled) {
+          background: $color-primary-dark;
+          transform: translateY(-2px);
+          box-shadow: $shadow-primary-lg;
+        }
+
+        &:disabled {
+          opacity: $opacity-disabled;
+          cursor: not-allowed;
+        }
+      }
+    }
+
+    .tokenInfo {
+      background: $color-info-light;
+      padding: $spacing-xl;
+      border-radius: $radius-lg;
+      margin-bottom: $spacing-2xl;
+      border-left: 4px solid $color-primary;
+
+      .tokenSectionHeader {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: $spacing-lg;
+        flex-wrap: wrap;
+        gap: $spacing-sm;
+
+        h3 {
+          margin: 0;
+          color: $color-text-primary;
+        }
+      }
+
+      .tokenDetails {
+        margin-bottom: $spacing-xl;
+      }
+
+      .tokenField {
+        padding: $spacing-md 0;
+        border-bottom: 1px solid $color-info-border;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        strong {
+          color: $color-text-primary;
+          display: block;
+          margin-bottom: $spacing-sm;
+          font-size: $font-size-base;
+        }
+
+        span {
+          color: $color-text-secondary;
+          font-size: $font-size-base;
+        }
+      }
+
+      .expiryField {
+        background: #f0f4ff;
+        padding: $spacing-md;
+        border-radius: $radius-md;
+        margin-bottom: $spacing-md;
+      }
+
+      .countdown {
+        color: $color-primary;
+        font-weight: $font-weight-semibold;
+        font-family: $font-family-mono;
+        font-size: $font-size-md;
+      }
+
+      .expired {
+        color: $color-danger;
+        font-weight: $font-weight-semibold;
+      }
+
+      .scopesList {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-sm;
+        margin-top: $spacing-sm;
+      }
+
+      .scopeBadge {
+        background: $color-primary;
+        color: $color-white;
+        padding: $spacing-xs $spacing-md;
+        border-radius: $radius-pill;
+        font-size: $font-size-xs;
+        font-weight: $font-weight-medium;
+      }
+
+      .tokenDisplay {
+        background: $color-bg-light;
+        padding: $spacing-lg;
+        border-radius: $radius-md;
+        margin: $spacing-sm 0;
+        overflow-x: auto;
+
+        &:first-of-type {
+          margin-top: 0;
+        }
+
+        strong {
+          color: $color-text-primary;
+        }
+
+        code {
+          font-family: $font-family-mono;
+          font-size: $font-size-xs;
+          color: $color-text-primary;
+          word-break: break-all;
+        }
+
+        .tokenHeader {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: $spacing-sm;
+        }
+
+        .copyButton {
+          background: $color-primary;
+          color: $color-white;
+          border: none;
+          padding: 0.4rem 0.8rem;
+          border-radius: $radius-sm;
+          font-size: $font-size-xs;
+          cursor: pointer;
+          transition: $transition-base;
+          font-weight: $font-weight-medium;
+
+          &:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+            box-shadow: $shadow-sm;
+          }
+
+          &:active {
+            transform: translateY(0);
+          }
+        }
+      }
+
+      .tokenNote {
+        font-size: $font-size-sm;
+        color: $color-text-tertiary;
+        font-style: italic;
+        margin: $spacing-sm 0 0 0;
+      }
+    }
+
+    .apiResponse {
+      background: $color-success-light;
+      padding: $spacing-xl;
+      border-radius: $radius-lg;
+      margin-bottom: $spacing-2xl;
+      border-left: 4px solid $color-success;
+
+      h3 {
+        color: $color-text-tertiary;
+        margin-bottom: $spacing-md;
+        font-size: $font-size-xl;
+      }
+
+      pre {
+        background: $color-bg-light;
+        padding: $spacing-lg;
+        border-radius: $radius-md;
+        overflow: auto;
+        max-height: 20vh;
+        margin: $spacing-sm 0 0 0;
+        font-size: $font-size-sm;
+        color: #000;
+      }
+    }
+
+    .errorMessage {
+      background: $color-danger-light;
+      padding: $spacing-xl;
+      border-radius: $radius-lg;
+      margin-bottom: $spacing-2xl;
+      border-left: 4px solid $color-danger;
+
+      h3 {
+        color: $color-text-tertiary;
+        margin-bottom: $spacing-md;
+        font-size: $font-size-xl;
+      }
+
+      p {
+        color: $color-danger-text;
+        margin: 0;
+      }
+    }
+  }
+}
+
+/* Responsive */
+@media (max-width: 1400px) {
+  .home {
+    flex-direction: column;
+    align-items: center;
+
+    .sidebarLeft {
+      position: static;
+      width: 100%;
+      max-width: 800px;
+      order: 1;
+    }
+
+    .container {
+      order: 2;
+      margin-top: 0;
+    }
+
+    .sidebarRight {
+      position: static;
+      width: 100%;
+      max-width: 800px;
+      order: 3;
+      margin-top: $spacing-2xl;
+    }
+  }
+}

@@ -1,0 +1,55 @@
+@use "../styles/variables" as *;
+
+.title {
+  color: $color-text-primary;
+  margin-bottom: $spacing-lg;
+  font-size: $font-size-lg;
+}
+
+.userDetails {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+
+    strong {
+      color: $color-primary;
+      font-size: $font-size-xs;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    span {
+      color: $color-text-primary;
+      font-size: $font-size-md;
+      word-break: break-word;
+    }
+
+    .scopesList {
+      display: flex;
+      flex-direction: column;
+      gap: $spacing-sm;
+      margin-top: $spacing-sm;
+
+      > span {
+        background: $color-primary;
+        color: $color-white;
+        padding: 0.4rem 0.8rem;
+        border-radius: $radius-sm;
+        font-size: $font-size-xs;
+        font-weight: $font-weight-medium;
+        display: inline-block;
+        text-align: center;
+
+        &::selection {
+          background: rgba(255, 255, 255, 0.3);
+          color: $color-white;
+        }
+      }
+    }
+  }
+}

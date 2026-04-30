@@ -1,0 +1,89 @@
+@use "../styles/variables" as *;
+
+.titleSection {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: $spacing-lg;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.title {
+  color: $color-text-primary;
+  margin: 0;
+  font-size: $font-size-lg;
+  flex: 1;
+}
+
+.arrow {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  transition: transform 0.3s ease;
+  margin-left: $spacing-sm;
+}
+
+.arrowUp {
+  transform: rotate(180deg);
+}
+
+.arrowDown {
+  transform: rotate(0deg);
+}
+
+.content {
+  overflow: hidden;
+  transition:
+    max-height 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.expanded {
+  max-height: 2000px;
+  opacity: 1;
+}
+
+.collapsed {
+  max-height: 0;
+  opacity: 0;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  > li {
+    padding: $spacing-sm 0;
+    color: $color-text-secondary;
+    font-size: $font-size-sm;
+    line-height: 1.4;
+  }
+}
+
+.orderedList {
+  padding-left: $spacing-lg;
+  margin: 0;
+
+  > li {
+    padding: $spacing-sm 0;
+    color: $color-text-secondary;
+    font-size: $font-size-sm;
+    line-height: 1.4;
+  }
+}
+
+.link {
+  color: #0066cc;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: #0052a3;
+    text-decoration: none;
+  }
+}

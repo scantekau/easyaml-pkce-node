@@ -1,0 +1,104 @@
+// Color Palette
+// Primary Colors
+$color-primary: #ec0677;
+$color-primary-dark: #c80564;
+$gradient-primary: $color-primary;
+
+// Text Colors - Light Mode
+$color-text-primary: #333;
+$color-text-secondary: #555;
+$color-text-tertiary: #666;
+$color-text-muted: #999;
+
+// Background Colors - Light Mode
+$color-bg-light: white;
+$color-bg-light-alt: #f8f9fa;
+$color-bg-light-secondary: #f0f0f0;
+$color-bg-pink: #f8f9fa;
+
+// Semantic Colors
+$color-success: #28a745;
+$color-success-light: #d4edda;
+$color-success-text: #155724;
+
+$color-danger: $color-primary;
+$color-danger-light: $color-bg-pink;
+$color-danger-text: $color-primary-dark;
+
+$color-warning: #ffc107;
+$color-warning-light: #fff3cd;
+$color-warning-text: #856404;
+
+$color-info-light: $color-bg-pink;
+$color-info-border: #f5c6d8;
+
+// Border Colors
+$color-border-light: #d0d0d0;
+$color-border-light-alt: #e0e0e0;
+
+// Special Colors
+$color-white: white;
+$color-overlay: rgba(0, 0, 0, 0.6);
+$color-dimmed: rgba(0, 0, 0, 0.3);
+$color-bg-dark: #1e1e1e;
+
+// Gradients
+$gradient-background-light: $color-primary;
+$gradient-background-dark: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+
+// Border Radius
+$radius-sm: 4px;
+$radius-md: 6px;
+$radius-lg: 8px;
+$radius-xl: 12px;
+$radius-pill: 12px;
+
+// Shadows
+$shadow-sm: 0 2px 8px rgba(236, 6, 119, 0.3);
+$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.1);
+$shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.3);
+$shadow-focus: 0 0 0 3px rgba(236, 6, 119, 0.1);
+$shadow-primary: 0 4px 12px rgba(236, 6, 119, 0.4);
+$shadow-primary-lg: 0 6px 20px rgba(236, 6, 119, 0.4);
+$shadow-secondary: 0 4px 12px rgba(108, 117, 125, 0.4);
+$shadow-danger: 0 4px 12px rgba(220, 53, 69, 0.4);
+
+// Spacing
+$spacing-xs: 0.25rem;
+$spacing-sm: 0.5rem;
+$spacing-md: 0.75rem;
+$spacing-lg: 1rem;
+$spacing-xl: 1.5rem;
+$spacing-2xl: 2rem;
+
+// Font Sizes
+$font-size-xs: 0.85rem;
+$font-size-sm: 0.9rem;
+$font-size-base: 0.95rem;
+$font-size-md: 1rem;
+$font-size-lg: 1.1rem;
+$font-size-xl: 1.2rem;
+$font-size-2xl: 1.5rem;
+
+// Font Weights
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// Font Families
+$font-family-mono: "Monaco", "Courier New", monospace;
+
+// Transitions
+$transition-base: all 0.2s ease;
+$transition-slow: all 0.3s ease;
+$transition-fast: all 0.15s ease;
+
+// Z-Index
+$z-index-modal: 1000;
+
+// Opacity
+$opacity-disabled: 0.5;
+$opacity-hover: 0.8;
+$opacity-card: 0.95;

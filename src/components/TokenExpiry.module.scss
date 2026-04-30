@@ -1,0 +1,60 @@
+@use "../styles/variables" as *;
+
+.expiryCard {
+  text-align: center;
+
+  h3 {
+    color: $color-text-primary;
+    margin-bottom: $spacing-lg;
+    font-size: $font-size-lg;
+  }
+
+  > div {
+    padding: $spacing-lg;
+    background: $color-primary;
+    border-radius: $radius-md;
+    position: relative;
+    overflow: hidden;
+
+    // Show dimmed background when progress bar shrinks
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: $color-dimmed;
+      z-index: 0;
+    }
+
+    > div {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: $color-primary;
+      transition: width 0.1s linear;
+      z-index: 0;
+    }
+
+    > span {
+      color: $color-white;
+      font-weight: $font-weight-bold;
+      font-family: $font-family-mono;
+      font-size: $font-size-lg;
+      display: block;
+      position: relative;
+      z-index: 1;
+
+      &.expired {
+        color: #ffcccc;
+        font-weight: $font-weight-bold;
+        font-size: $font-size-lg;
+        display: block;
+        position: relative;
+        z-index: 1;
+      }
+    }
+  }
+}

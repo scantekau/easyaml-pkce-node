@@ -1,0 +1,9 @@
+@use "../styles/variables" as *;
+
+.card {
+  background: rgba(255, 255, 255, $opacity-card);
+  padding: $spacing-xl;
+  border-radius: $radius-lg;
+  backdrop-filter: blur(10px);
+  box-shadow: $shadow-md;
+}
