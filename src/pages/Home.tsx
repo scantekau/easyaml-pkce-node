@@ -269,7 +269,7 @@ const Home = () => {
             "Fill the form. For Scope, select 'User-scoped'",
             `Enter the server's callback URL as the Redirect URI (e.g. http://localhost:3001/auth/callback)`,
             "Submit the form, then open the Settings here and save the client ID",
-            "Recommend the additional scope 'offline_access' for a non-expiring refresh token",
+            "Note: easyAML currently grants all default scopes automatically. Additional scopes (e.g. 'offline_access') can be specified for forward-compatibility.",
           ]}
           listType="ol"
           initiallyExpanded={!authenticated}
@@ -282,7 +282,7 @@ const Home = () => {
             "✓ Node.js backend — no CORS issues",
             "✓ Server-side token exchange",
             "✓ Runtime configuration via UI",
-            "✓ Configurable additional scopes",
+            "✓ Forward-compatible additional scopes support",
             "✓ Tokens stored in server session (not browser)",
             "✓ Automatic Bearer token via server proxy",
             "✓ Fetch user profile from easyAML API",

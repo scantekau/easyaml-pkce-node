@@ -42,25 +42,13 @@ app.use(
 );
 
 // ── Environment URL mapping ───────────────────────────────────────────
-const ENVIRONMENTS: Record<string, { keycloakUrl: string; apiBaseUrl: string }> = {
-  local: {
-    keycloakUrl: 'http://localhost:7072/realms/easy-aml',
-    apiBaseUrl: 'http://localhost:9000/api',
-  },
-  dev: {
-    keycloakUrl: 'https://auth.dev.easyaml.com/realms/easy-aml',
-    apiBaseUrl: 'https://api.dev.easyaml.com/api',
-  },
-  test: {
-    keycloakUrl: 'https://auth.test.easyaml.com/realms/easy-aml',
-    apiBaseUrl: 'https://api.test.easyaml.com/api',
-  },
+const ENVIRONMENTS: Record<string, { authUrl: string; apiBaseUrl: string }> = {
   sandbox: {
-    keycloakUrl: 'https://auth.sandbox.easyaml.com/realms/easy-aml',
+    authUrl: 'https://auth.sandbox.easyaml.com/realms/easy-aml',
     apiBaseUrl: 'https://api.sandbox.easyaml.com/api',
   },
   prod: {
-    keycloakUrl: 'https://auth.easyaml.com/realms/easy-aml',
+    authUrl: 'https://auth.easyaml.com/realms/easy-aml',
     apiBaseUrl: 'https://api.prod.easyaml.com/api',
   },
 };
@@ -142,7 +130,7 @@ app.get('/auth/login', (req, res) => {
     return;
   }
 
-  const { keycloakUrl } = getEnvConfig(req.session);
+  const { authUrl } = getEnvConfig(req.session);
 
   const codeVerifier = generateCodeVerifier();
   const codeChallenge = generateCodeChallenge(codeVerifier);
@@ -155,6 +143,9 @@ app.get('/auth/login', (req, res) => {
     createdAt: Date.now(),
   });
 
+  // NOTE: easyAML currently only supports default scopes — all configured scopes
+  // are granted regardless of what is requested here. Additional scopes are passed
+  // through for forward-compatibility when optional scopes are supported.
   const scopes = ['openid', 'profile', 'email'];
   if (settings.additionalScopes) {
     scopes.push(...settings.additionalScopes.split(/\s+/).filter(Boolean));
@@ -170,7 +161,7 @@ app.get('/auth/login', (req, res) => {
     code_challenge_method: 'S256',
   });
 
-  res.redirect(`${keycloakUrl}/protocol/openid-connect/auth?${params}`);
+  res.redirect(`${authUrl}/protocol/openid-connect/auth?${params}`);
 });
 
 app.get('/auth/callback', async (req, res) => {
@@ -190,10 +181,10 @@ app.get('/auth/callback', async (req, res) => {
 
   const { codeVerifier, settings } = pending;
   const env = settings.environment || 'sandbox';
-  const { keycloakUrl } = ENVIRONMENTS[env] || ENVIRONMENTS.sandbox;
+  const { authUrl } = ENVIRONMENTS[env] || ENVIRONMENTS.sandbox;
 
   try {
-    const tokenResponse = await fetch(`${keycloakUrl}/protocol/openid-connect/token`, {
+    const tokenResponse = await fetch(`${authUrl}/protocol/openid-connect/token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -311,10 +302,10 @@ app.post('/auth/refresh', async (req, res) => {
     return;
   }
 
-  const { keycloakUrl } = getEnvConfig(req.session);
+  const { authUrl } = getEnvConfig(req.session);
 
   try {
-    const tokenResponse = await fetch(`${keycloakUrl}/protocol/openid-connect/token`, {
+    const tokenResponse = await fetch(`${authUrl}/protocol/openid-connect/token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -353,7 +344,7 @@ app.post('/auth/refresh', async (req, res) => {
 });
 
 app.post('/auth/logout', (req, res) => {
-  const { keycloakUrl } = getEnvConfig(req.session);
+  const { authUrl } = getEnvConfig(req.session);
   const idToken = req.session.idToken;
 
   req.session.destroy(() => {
@@ -362,7 +353,7 @@ app.post('/auth/logout', (req, res) => {
         id_token_hint: idToken,
         post_logout_redirect_uri: `${getBaseUrl(req)}/`,
       });
-      res.json({ logoutUrl: `${keycloakUrl}/protocol/openid-connect/logout?${params}` });
+      res.json({ logoutUrl: `${authUrl}/protocol/openid-connect/logout?${params}` });
     } else {
       res.json({ logoutUrl: '/' });
     }

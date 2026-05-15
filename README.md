@@ -72,14 +72,14 @@ NODE_ENV=production BASE_URL=https://your-domain.com node --import tsx server/in
 ## Architecture
 
 ```
-Browser ──► Express (port 3001) ──► Keycloak (token exchange)
+Browser ──► Express (port 3001) ──► token exchange
                 │                 ──► easyAML API (proxied requests)
                 │
-                ├── /auth/login      → Generates PKCE, redirects to Keycloak
+                ├── /auth/login      → Generates PKCE, redirects to auth
                 ├── /auth/callback   → Exchanges code for tokens (server-side)
                 ├── /auth/status     → Returns auth state to frontend
                 ├── /auth/refresh    → Refreshes tokens server-side
-                ├── /auth/logout     → Destroys session, returns Keycloak logout URL
+                ├── /auth/logout     → Destroys session, returns auth logout URL
                 ├── /api/easyaml/*   → Proxies to easyAML API with Bearer token
                 └── /settings        → GET/POST client configuration
 ```

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import styles from "./SettingsModal.module.scss";
 
-type Environment = "local" | "dev" | "test" | "sandbox" | "prod";
+type Environment = "sandbox" | "prod";
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -80,9 +80,6 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
               onChange={(e) => setEnvironment(e.target.value as Environment)}
               className={styles.select}
             >
-              <option value="local">Local</option>
-              <option value="dev">Development</option>
-              <option value="test">Test</option>
               <option value="sandbox">Sandbox</option>
               <option value="prod">Production</option>
             </select>
@@ -113,11 +110,12 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
               type="text"
               value={additionalScopes}
               onChange={(e) => setAdditionalScopes(e.target.value)}
-              placeholder="offline_access roles"
+              placeholder="offline_access"
             />
             <small>
-              Space-separated. Default scopes (openid, profile, email) are
-              always included
+              Space-separated. Note: easyAML currently grants all default scopes
+              regardless of what is requested. This field is for forward-compatibility
+              when optional scopes are supported.
             </small>
           </div>
 
