@@ -4,7 +4,7 @@ A demo application showing OAuth 2.0 Authorization Code + PKCE authentication wi
 
 ## Why a Node backend?
 
-Browser-only (SPA) PKCE flows require the OAuth server to include the app's origin in its CORS headers (via **Web Origins** in Keycloak). If you can't control that setting, the token exchange POST will be blocked by the browser. A Node backend avoids this entirely — the server makes the token exchange request, so no CORS headers are needed.
+Browser-only (SPA) PKCE flows require the OAuth server to include the app's origin in its CORS headers. If you can't control that setting, the token exchange POST will be blocked by the browser. A Node backend avoids this entirely — the server makes the token exchange request, so no CORS headers are needed.
 
 ## Prerequisites
 
