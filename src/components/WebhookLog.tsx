@@ -1,12 +1,31 @@
 import { useState, useEffect, useRef } from "react";
 import styles from "./WebhookLog.module.scss";
 
+type SignatureStatus = "unsigned" | "valid" | "invalid" | "no-secret" | "error";
+
+interface SignatureResult {
+  status: SignatureStatus;
+  detail?: string;
+}
+
 interface WebhookDelivery {
   id: string;
   receivedAt: string;
   headers: Record<string, string>;
   body: unknown;
+  signature?: SignatureResult;
 }
+
+const SIGNATURE_BADGE: Record<
+  SignatureStatus,
+  { label: string; className: string }
+> = {
+  valid: { label: "✓ Verified", className: "valid" },
+  invalid: { label: "✗ Invalid", className: "invalid" },
+  "no-secret": { label: "⚠ No secret", className: "warning" },
+  error: { label: "⚠ Sig error", className: "warning" },
+  unsigned: { label: "Unsigned", className: "unsigned" },
+};
 
 const WebhookLog = () => {
   const [webhookUrl, setWebhookUrl] = useState("");
@@ -122,13 +141,31 @@ const WebhookLog = () => {
               onClick={() => setExpanded(expanded === d.id ? null : d.id)}
             >
               <div className={styles.deliverySummary}>
-                <span className={styles.eventType}>{getEventType(d)}</span>
+                <div className={styles.summaryLeft}>
+                  <span className={styles.eventType}>{getEventType(d)}</span>
+                  {d.signature && (
+                    <span
+                      className={`${styles.sigBadge} ${styles[SIGNATURE_BADGE[d.signature.status].className]}`}
+                      title={d.signature.detail}
+                    >
+                      {SIGNATURE_BADGE[d.signature.status].label}
+                    </span>
+                  )}
+                </div>
                 <span className={styles.time}>{formatTime(d.receivedAt)}</span>
               </div>
               {expanded === d.id && (
-                <pre className={styles.payload}>
-                  {JSON.stringify(d.body, null, 2)}
-                </pre>
+                <>
+                  {d.signature && (
+                    <div className={styles.sigDetail}>
+                      Signature: <strong>{d.signature.status}</strong>
+                      {d.signature.detail ? ` — ${d.signature.detail}` : ""}
+                    </div>
+                  )}
+                  <pre className={styles.payload}>
+                    {JSON.stringify(d.body, null, 2)}
+                  </pre>
+                </>
               )}
             </div>
           ))

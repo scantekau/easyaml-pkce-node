@@ -136,11 +136,53 @@
     padding: $spacing-md $spacing-lg;
   }
 
+  .summaryLeft {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    min-width: 0;
+  }
+
   .eventType {
     font-family: $font-family-mono;
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
     color: $color-primary;
+  }
+
+  .sigBadge {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    padding: $spacing-xs $spacing-sm;
+    border-radius: $radius-pill;
+    white-space: nowrap;
+
+    &.valid {
+      color: $color-success-text;
+      background: $color-success-light;
+    }
+
+    &.invalid {
+      color: $color-danger-text;
+      background: $color-danger-light;
+    }
+
+    &.warning {
+      color: $color-warning-text;
+      background: $color-warning-light;
+    }
+
+    &.unsigned {
+      color: $color-text-muted;
+      background: $color-bg-light-secondary;
+    }
+  }
+
+  .sigDetail {
+    padding: $spacing-sm $spacing-lg;
+    font-size: $font-size-xs;
+    color: $color-text-tertiary;
+    border-top: 1px solid $color-border-light;
   }
 
   .time {

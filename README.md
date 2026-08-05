@@ -93,3 +93,16 @@ Tokens are stored in the server session, never exposed to the browser (except vi
 | `BASE_URL` | Public URL for redirect URIs (e.g. ngrok URL) | Auto-detected from request |
 | `NODE_ENV` | Set to `production` to serve built frontend | — |
 | `PORT` | Server port | `3001` |
+| `WEBHOOK_SECRET` | Webhook signing secret from the easyAML portal. When set, incoming deliveries carrying an `X-EasyAML-Signature` header are HMAC-verified and shown as Verified/Invalid in the webhook log. When unset, deliveries are logged but the signature is not checked. | — |
+
+### Webhook signature verification
+
+easyAML signs each webhook delivery with the header
+`X-EasyAML-Signature: t=<unix_seconds>,v1=<hmac_sha256_hex>,v2=<hmac_sha512_hex>`. The signed
+payload is `<timestamp>,<rawBody>` (comma-separated) and must be verified against the **raw**
+request bytes. The receiver computes the HMAC with `WEBHOOK_SECRET` and tags each delivery in the
+log with its verification status. Set the secret when starting the server, e.g.:
+
+```bash
+WEBHOOK_SECRET=your-endpoint-secret pnpm dev
+```
