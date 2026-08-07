@@ -1,4 +1,5 @@
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import session from 'express-session';
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -7,7 +8,22 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
-app.use(express.json());
+// Capture the exact raw request bytes alongside the parsed JSON. Webhook HMAC
+// signatures are computed over the raw body, so re-serialising req.body would
+// produce a different (failing) hash.
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      (req as express.Request).rawBody = buf;
+    },
+  })
+);
+
+declare module 'express-serve-static-core' {
+  interface Request {
+    rawBody?: Buffer;
+  }
+}
 
 declare module 'express-session' {
   interface SessionData {
@@ -22,6 +38,7 @@ declare module 'express-session' {
       environment: string;
       additionalScopes?: string;
       baseUrl?: string;
+      webhookSecret?: string;
     };
   }
 }
@@ -38,6 +55,18 @@ app.use(
       maxAge: 24 * 60 * 60 * 1000,
       sameSite: 'lax',
     },
+  })
+);
+
+// Rate limit the routes that do auth or bookkeeping work. Static assets and the
+// SPA fallback are deliberately left out so page loads aren't throttled.
+app.use(
+  ['/auth', '/settings', '/webhooks', '/api'],
+  rateLimit({
+    windowMs: 60 * 1000,
+    limit: 200,
+    standardHeaders: true,
+    legacyHeaders: false,
   })
 );
 
@@ -106,19 +135,38 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000);
 
+// Webhook signing secret. Defaults to the WEBHOOK_SECRET env var, but can be
+// overridden at runtime from the Settings UI. It is held server-side (not just
+// in the session) because the webhook receiver is called by Convoy and has no
+// browser session to read it from.
+const ENV_WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
+let configuredWebhookSecret: string | undefined = ENV_WEBHOOK_SECRET;
+
 // ── Settings endpoints ────────────────────────────────────────────────
 app.get('/settings', (req, res) => {
-  res.json(req.session.settings || { clientId: '', environment: 'sandbox', additionalScopes: '', baseUrl: '' });
+  const settings = req.session.settings || {
+    clientId: '',
+    environment: 'sandbox',
+    additionalScopes: '',
+    baseUrl: '',
+  };
+  // Surface the active secret (session value, falling back to the env var) so
+  // the Settings UI can show whether one is configured.
+  res.json({ ...settings, webhookSecret: settings.webhookSecret ?? ENV_WEBHOOK_SECRET ?? '' });
 });
 
 app.post('/settings', (req, res) => {
-  const { clientId, environment, additionalScopes, baseUrl } = req.body;
+  const { clientId, environment, additionalScopes, baseUrl, webhookSecret } = req.body;
+  const secret = String(webhookSecret || '');
   req.session.settings = {
     clientId: String(clientId || ''),
     environment: String(environment || 'sandbox'),
     additionalScopes: String(additionalScopes || ''),
     baseUrl: String(baseUrl || ''),
+    webhookSecret: secret,
   };
+  // A pasted secret wins; clearing it falls back to the env var (if any).
+  configuredWebhookSecret = secret || ENV_WEBHOOK_SECRET;
   res.json({ ok: true });
 });
 
@@ -360,12 +408,76 @@ app.post('/auth/logout', (req, res) => {
   });
 });
 
+// ── Webhook signature verification ────────────────────────────────────
+// easyAML signs each delivery with header:
+//   X-EasyAML-Signature: t=<unix_seconds>,v1=<hmac_sha256_hex>,v2=<hmac_sha512_hex>
+// The signed payload is "<timestamp>,<rawBody>" (comma-separated). v1 is
+// HMAC-SHA256 and v2 is HMAC-SHA512, both hex-encoded, computed over the exact
+// raw body bytes. Provide the endpoint's signing secret from the easyAML portal
+// via the WEBHOOK_SECRET env var or the Settings UI (see configuredWebhookSecret).
+
+type SignatureStatus = 'unsigned' | 'valid' | 'invalid' | 'no-secret' | 'error';
+interface SignatureResult {
+  status: SignatureStatus;
+  detail?: string;
+}
+
+function timingSafeHexEqual(a: string, b: string): boolean {
+  const ba = Buffer.from(a, 'hex');
+  const bb = Buffer.from(b, 'hex');
+  return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+}
+
+function verifyWebhookSignature(
+  rawBody: Buffer | undefined,
+  header: string | string[] | undefined,
+  secret: string | undefined
+): SignatureResult {
+  const sig = Array.isArray(header) ? header[0] : header;
+  if (!sig) return { status: 'unsigned' };
+  if (!secret) {
+    return { status: 'no-secret', detail: 'Set WEBHOOK_SECRET to validate signatures' };
+  }
+  if (!rawBody) return { status: 'error', detail: 'Raw request body unavailable' };
+
+  const parts = sig.split(',').map((p) => p.trim());
+  const field = (key: string): string | undefined => {
+    const match = parts.find((p) => p.startsWith(`${key}=`));
+    return match ? match.slice(key.length + 1) : undefined;
+  };
+
+  const t = field('t');
+  const v1 = field('v1');
+  const v2 = field('v2');
+  if (!t || (!v1 && !v2)) {
+    return { status: 'error', detail: 'Malformed signature header' };
+  }
+
+  // Build the signed payload byte-exact: "<t>," followed by the raw body bytes.
+  const signedPayload = Buffer.concat([Buffer.from(`${t},`, 'utf8'), rawBody]);
+
+  if (v1) {
+    const expected = crypto.createHmac('sha256', secret).update(signedPayload).digest('hex');
+    if (timingSafeHexEqual(v1, expected)) {
+      return { status: 'valid', detail: 'v1 (HMAC-SHA256) verified' };
+    }
+  }
+  if (v2) {
+    const expected = crypto.createHmac('sha512', secret).update(signedPayload).digest('hex');
+    if (timingSafeHexEqual(v2, expected)) {
+      return { status: 'valid', detail: 'v2 (HMAC-SHA512) verified' };
+    }
+  }
+  return { status: 'invalid', detail: 'Signature did not match the secret' };
+}
+
 // ── Webhook receiver ──────────────────────────────────────────────────
 interface WebhookDelivery {
   id: string;
   receivedAt: string;
   headers: Record<string, string | string[] | undefined>;
   body: unknown;
+  signature: SignatureResult;
 }
 
 const webhookDeliveries: WebhookDelivery[] = [];
@@ -373,11 +485,18 @@ const MAX_DELIVERIES = 50;
 const sseClients = new Set<express.Response>();
 
 app.post('/webhooks/receive', (req, res) => {
+  const signature = verifyWebhookSignature(
+    req.rawBody,
+    req.headers['x-easyaml-signature'],
+    configuredWebhookSecret
+  );
+
   const delivery: WebhookDelivery = {
     id: crypto.randomUUID(),
     receivedAt: new Date().toISOString(),
     headers: req.headers as Record<string, string | string[] | undefined>,
     body: req.body,
+    signature,
   };
 
   webhookDeliveries.unshift(delivery);
@@ -390,8 +509,8 @@ app.post('/webhooks/receive', (req, res) => {
     client.write(`data: ${JSON.stringify(delivery)}\n\n`);
   }
 
-  console.log(`[webhook] Received delivery ${delivery.id}`);
-  res.status(200).json({ received: true });
+  console.log(`[webhook] Received delivery ${delivery.id} (signature: ${signature.status})`);
+  res.status(200).json({ received: true, signature: signature.status });
 });
 
 app.get('/webhooks/deliveries', (_req, res) => {
@@ -459,6 +578,7 @@ app.all('/api/easyaml/{*path}', async (req, res) => {
       : await apiResponse.text();
 
     console.log(`[proxy] <-- ${apiResponse.status} ${apiResponse.statusText}`);
+    console.log(`[proxy] <-- Headers: ${JSON.stringify(Object.fromEntries(apiResponse.headers.entries()))}`);
     console.log(`[proxy] <-- Body: ${typeof body === 'string' ? body.substring(0, 500) : JSON.stringify(body).substring(0, 500)}`);
 
     res.status(apiResponse.status);

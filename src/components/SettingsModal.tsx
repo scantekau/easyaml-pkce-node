@@ -14,6 +14,7 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
   const [additionalScopes, setAdditionalScopes] = useState("");
   const [environment, setEnvironment] = useState<Environment>("sandbox");
   const [baseUrl, setBaseUrl] = useState("");
+  const [webhookSecret, setWebhookSecret] = useState("");
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
         setAdditionalScopes(data.additionalScopes || "");
         setEnvironment(data.environment || "sandbox");
         setBaseUrl(data.baseUrl || "");
+        setWebhookSecret(data.webhookSecret || "");
         setSaved(false);
       });
     }
@@ -34,6 +36,7 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
       environment,
       additionalScopes,
       baseUrl,
+      webhookSecret,
     });
     setSaved(true);
     setTimeout(() => {
@@ -49,11 +52,13 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
         environment: "sandbox",
         additionalScopes: "",
         baseUrl: "",
+        webhookSecret: "",
       });
       setClientId("");
       setAdditionalScopes("");
       setEnvironment("sandbox");
       setBaseUrl("");
+      setWebhookSecret("");
     }
   };
 
@@ -80,8 +85,10 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
               onChange={(e) => setEnvironment(e.target.value as Environment)}
               className={styles.select}
             >
+              <option value="dev">Development</option>
               <option value="sandbox">Sandbox</option>
               <option value="prod">Production</option>
+              <option value="local">Local</option>
             </select>
             <small>
               Select the environment to connect to
@@ -130,6 +137,24 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
             />
             <small>
               Set this to your public tunnel URL so OAuth redirects work correctly
+            </small>
+          </div>
+
+          <div className={styles.formGroup}>
+            <label htmlFor="webhookSecret">Webhook Signing Secret</label>
+            <input
+              id="webhookSecret"
+              type="password"
+              value={webhookSecret}
+              onChange={(e) => setWebhookSecret(e.target.value)}
+              placeholder="paste your webhook secret"
+              autoComplete="off"
+            />
+            <small>
+              From your webhook's detail page in the easyAML portal. Used to verify the
+              <code> X-EasyAML-Signature</code> on incoming deliveries shown in the webhook log.
+              Must match the secret for the selected environment. Leave blank to fall back to the
+              <code> WEBHOOK_SECRET</code> environment variable.
             </small>
           </div>
 
