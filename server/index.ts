@@ -1,4 +1,5 @@
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import session from 'express-session';
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -54,6 +55,18 @@ app.use(
       maxAge: 24 * 60 * 60 * 1000,
       sameSite: 'lax',
     },
+  })
+);
+
+// Rate limit the routes that do auth or bookkeeping work. Static assets and the
+// SPA fallback are deliberately left out so page loads aren't throttled.
+app.use(
+  ['/auth', '/settings', '/webhooks', '/api'],
+  rateLimit({
+    windowMs: 60 * 1000,
+    limit: 200,
+    standardHeaders: true,
+    legacyHeaders: false,
   })
 );
 
