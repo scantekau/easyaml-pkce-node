@@ -67,14 +67,6 @@ const ENVIRONMENTS: Record<string, { authUrl: string; apiBaseUrl: string }> = {
     authUrl: 'https://auth.easyaml.com/realms/easy-aml',
     apiBaseUrl: 'https://api.prod.easyaml.com/api',
   },
-  dev: {
-    authUrl: 'https://auth.dev.easyaml.com/realms/easy-aml',
-    apiBaseUrl: 'https://api.dev.easyaml.com/api',
-  },
-  local: {
-    authUrl: 'https://localhost/realms/easy-aml',
-    apiBaseUrl: 'https://localhost:3001/api',
-  }
 };
 
 function getEnvConfig(sess: express.Request['session']) {
