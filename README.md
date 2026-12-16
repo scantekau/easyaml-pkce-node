@@ -93,6 +93,7 @@ Tokens are stored in the server session, never exposed to the browser (except vi
 | `BASE_URL` | Public URL for redirect URIs (e.g. ngrok URL) | Auto-detected from request |
 | `NODE_ENV` | Set to `production` to serve built frontend | — |
 | `PORT` | Server port | `3001` |
+| `OTHER_AUTH_URL` / `OTHER_API_BASE_URL` | Optional auth realm URL and API base URL for an additional environment. When both are set, "Other" appears in the Settings environment list. | — |
 | `WEBHOOK_SECRET` | Webhook signing secret from the easyAML portal. When set, incoming deliveries carrying an `X-EasyAML-Signature` header are HMAC-verified and shown as Verified/Invalid in the webhook log. When unset, deliveries are logged but the signature is not checked. | — |
 
 ### Webhook signature verification

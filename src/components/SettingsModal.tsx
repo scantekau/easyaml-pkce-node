@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import styles from "./SettingsModal.module.scss";
 
-type Environment = "sandbox" | "prod";
+type Environment = "sandbox" | "prod" | "other";
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -15,6 +15,7 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
   const [environment, setEnvironment] = useState<Environment>("sandbox");
   const [baseUrl, setBaseUrl] = useState("");
   const [webhookSecret, setWebhookSecret] = useState("");
+  const [environments, setEnvironments] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -25,6 +26,7 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
         setEnvironment(data.environment || "sandbox");
         setBaseUrl(data.baseUrl || "");
         setWebhookSecret(data.webhookSecret || "");
+        setEnvironments(data.environments || []);
         setSaved(false);
       });
     }
@@ -85,10 +87,9 @@ const SettingsModal = ({ isOpen, onClose }: SettingsModalProps) => {
               onChange={(e) => setEnvironment(e.target.value as Environment)}
               className={styles.select}
             >
-              <option value="dev">Development</option>
               <option value="sandbox">Sandbox</option>
               <option value="prod">Production</option>
-              <option value="local">Local</option>
+              {environments.includes("other") && <option value="other">Other</option>}
             </select>
             <small>
               Select the environment to connect to

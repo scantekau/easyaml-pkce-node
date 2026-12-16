@@ -81,6 +81,13 @@ const ENVIRONMENTS: Record<string, { authUrl: string; apiBaseUrl: string }> = {
     apiBaseUrl: 'https://api.prod.easyaml.com/api',
   },
 };
+// Optional extra environment, configured only via env vars so its URLs never live in the repo.
+if (process.env.OTHER_AUTH_URL && process.env.OTHER_API_BASE_URL) {
+  ENVIRONMENTS.other = {
+    authUrl: process.env.OTHER_AUTH_URL.replace(/\/$/, ''),
+    apiBaseUrl: process.env.OTHER_API_BASE_URL.replace(/\/$/, ''),
+  };
+}
 
 function getEnvConfig(sess: express.Request['session']) {
   const env = sess.settings?.environment || 'sandbox';
@@ -152,11 +159,19 @@ app.get('/settings', (req, res) => {
   };
   // Surface the active secret (session value, falling back to the env var) so
   // the Settings UI can show whether one is configured.
-  res.json({ ...settings, webhookSecret: settings.webhookSecret ?? ENV_WEBHOOK_SECRET ?? '' });
+  res.json({
+    ...settings,
+    webhookSecret: settings.webhookSecret ?? ENV_WEBHOOK_SECRET ?? '',
+    environments: Object.keys(ENVIRONMENTS),
+  });
 });
 
 app.post('/settings', (req, res) => {
   const { clientId, environment, additionalScopes, baseUrl, webhookSecret } = req.body;
+  if (environment && !ENVIRONMENTS[environment]) {
+    res.status(400).json({ error: `Unknown environment: ${environment}` });
+    return;
+  }
   const secret = String(webhookSecret || '');
   req.session.settings = {
     clientId: String(clientId || ''),
